@@ -2,6 +2,7 @@ import { BlendModes, Scene } from 'phaser';
 import { EventBus } from '../../EventBus';
 import { BossController } from '../../slack/BossController';
 import { BossPhase, SLACK_CONFIG } from '../../slack/constants';
+import { EMP_FRAMES } from '../../slack/employeeAnimations';
 import { createScreenTextures, OFFICE_LAYOUT } from '../../slack/OfficeLayout';
 
 export class SlackOffice extends Scene
@@ -24,8 +25,10 @@ export class SlackOffice extends Scene
         createScreenTextures(this);
 
         this.drawOffice(width, height);
+        this.createCoworkers();
         this.createHud(width, height);
         this.createMonitor();
+        this.createPlayerCharacter();
         this.createBoss();
         this.bindInput();
 
@@ -33,17 +36,20 @@ export class SlackOffice extends Scene
             onPhaseChange: (phase) => this.onBossPhase(phase),
         });
 
-        this.setStatus('Giữ chuột / SPACE để lưới web', '#e2e8f0');
+        this.setEmployeeAction('typing');
+        this.setStatus('Không bấm: nhân viên đang gõ máy tính', '#e2e8f0');
         EventBus.emit('current-scene-ready', this);
     }
 
     drawOffice(width, height)
     {
-        const bg = this.add.image(width / 2, height / 2, 'office-bg').setDepth(0);
-        const scale = Math.max(width / bg.width, height / bg.height);
-        bg.setScale(scale);
+        this.bgImage = this.add.image(width / 2, height, 'office-bg')
+            .setOrigin(0.5, 1)
+            .setDepth(0);
+        const scale = width / this.bgImage.width;
+        this.bgImage.setScale(scale);
 
-        this.add.rectangle(width / 2, height / 2, width, height, 0x000000, 0.08).setDepth(1);
+        this.add.rectangle(width / 2, height / 2, width, height, 0x000000, 0.06).setDepth(1);
 
         this.dangerVignette = this.add.rectangle(width / 2, height / 2, width, height, 0x7f1d1d, 0)
             .setDepth(2)
@@ -53,63 +59,65 @@ export class SlackOffice extends Scene
         this.add.rectangle(width / 2, height - 90, width, 180, 0x000000, 0.2).setDepth(3);
     }
 
+    createCoworkers()
+    {
+        this.coworkers = OFFICE_LAYOUT.coworkers.map((spot) => {
+            const sprite = this.add.sprite(spot.x, spot.y, 'employee-sheet', spot.frame)
+                .setOrigin(0.5, 1)
+                .setScale(spot.scale)
+                .setDepth(5)
+                .setAlpha(0.72)
+                .setTint(0xc8d6e8)
+                .setFlipX(spot.flipX ?? false);
+
+            if (this.anims.exists('emp-coworker')) {
+                sprite.play('emp-coworker');
+                sprite.anims.setProgress(Math.random());
+            }
+
+            return sprite;
+        });
+    }
+
     createBoss()
     {
         const { x, y } = OFFICE_LAYOUT.boss;
 
         this.bossGroup = this.add.container(x, y).setDepth(8);
 
-        this.bossShadow = this.add.ellipse(0, 88, 70, 18, 0x000000, 0.45);
-        this.bossBody = this.add.rectangle(0, 42, 56, 88, 0x1e293b);
-        this.bossShoulders = this.add.rectangle(0, 8, 68, 32, 0x334155);
-        this.bossHead = this.add.circle(0, -32, 24, 0xf5d0b5);
-        this.bossHair = this.add.rectangle(0, -52, 50, 22, 0x1f2937);
-        this.bossEyeL = this.add.circle(-11, -34, 5, 0xffffff);
-        this.bossEyeR = this.add.circle(11, -34, 5, 0xffffff);
-        this.bossPupilL = this.add.circle(-11, -34, 2.5, 0x111827);
-        this.bossPupilR = this.add.circle(11, -34, 2.5, 0x111827);
-        this.bossBrowL = this.add.rectangle(-11, -42, 14, 4, 0x1f2937);
-        this.bossBrowR = this.add.rectangle(11, -42, 14, 4, 0x1f2937);
-        this.bossTie = this.add.rectangle(0, 28, 14, 36, 0xb91c1c);
+        this.bossShadow = this.add.ellipse(0, 72, 64, 16, 0x000000, 0.35);
 
-        this.bossBack = this.add.rectangle(0, 38, 62, 92, 0x0f172a, 0.92);
-        this.bossBackLabel = this.add.text(0, 38, 'SẾP', {
+        this.bossSprite = this.add.sprite(0, 8, 'employee-sheet', EMP_FRAMES.standIdle)
+            .setOrigin(0.5, 1)
+            .setScale(0.52)
+            .setTint(0x94a3b8);
+
+        this.bossFaceSprite = this.add.sprite(0, 8, 'employee-sheet', EMP_FRAMES.standPhoneNervous)
+            .setOrigin(0.5, 1)
+            .setScale(0.52)
+            .setTint(0xf1f5f9)
+            .setVisible(false);
+
+        this.bossBack = this.add.rectangle(0, 24, 54, 78, 0x1e293b, 0.88)
+            .setStrokeStyle(2, 0x475569, 0.9);
+        this.bossBackLabel = this.add.text(0, 24, 'SẾP', {
             fontFamily: 'Segoe UI, system-ui, sans-serif',
-            fontSize: 14,
+            fontSize: 13,
             fontStyle: 'bold',
-            color: '#64748b',
+            color: '#94a3b8',
         }).setOrigin(0.5);
 
-        this.bossFaceParts = [
-            this.bossHead,
-            this.bossHair,
-            this.bossEyeL,
-            this.bossEyeR,
-            this.bossPupilL,
-            this.bossPupilR,
-            this.bossBrowL,
-            this.bossBrowR,
-            this.bossTie,
-        ];
+        this.bossFaceParts = [this.bossFaceSprite];
 
         this.bossGroup.add([
             this.bossShadow,
-            this.bossBody,
-            this.bossShoulders,
             this.bossBack,
             this.bossBackLabel,
-            this.bossHead,
-            this.bossHair,
-            this.bossTie,
-            this.bossEyeL,
-            this.bossEyeR,
-            this.bossPupilL,
-            this.bossPupilR,
-            this.bossBrowL,
-            this.bossBrowR,
+            this.bossSprite,
+            this.bossFaceSprite,
         ]);
 
-        this.bossLabel = this.add.text(x, y + 108, '', {
+        this.bossLabel = this.add.text(x, y + 92, '', {
             fontFamily: 'Segoe UI, system-ui, sans-serif',
             fontSize: 15,
             fontStyle: 'bold',
@@ -132,14 +140,13 @@ export class SlackOffice extends Scene
 
     setBossFacing(watching)
     {
-        this.bossFaceParts.forEach((p) => p.setVisible(watching));
+        this.bossFaceSprite.setVisible(watching);
+        this.bossSprite.setVisible(!watching);
         this.bossBack.setVisible(!watching);
         this.bossBackLabel.setVisible(!watching);
-        this.bossShoulders.setVisible(watching);
-        this.bossBody.setFillStyle(watching ? 0x1e3a5f : 0x0f172a);
 
         if (watching) {
-            this.bossGroup.setScale(1.08);
+            this.bossGroup.setScale(1.06);
         }
         else {
             this.bossGroup.setScale(1);
@@ -150,16 +157,112 @@ export class SlackOffice extends Scene
     {
         const { x, y, w, h } = OFFICE_LAYOUT.monitor;
 
-        this.monitorGlow = this.add.rectangle(x, y, w + 14, h + 14, 0x000000, 0)
-            .setStrokeStyle(2, 0x38bdf8, 0.35)
+        this.monitorGlow = this.add.rectangle(x, y, w + 8, h + 8, 0x000000, 0)
+            .setStrokeStyle(1, 0x64748b, 0.5)
             .setDepth(10);
 
         this.screenSprite = this.add.image(x, y, 'screen-excel').setDepth(11);
         this.screenSprite.setDisplaySize(w, h);
 
-        this.screenScanline = this.add.rectangle(x, y, w, h, 0xffffff, 0.03)
+        this.screenScanline = this.add.rectangle(x, y, w, h, 0xffffff, 0.02)
             .setDepth(12)
-            .setBlendMode(BlendModes.OVERLAY);
+            .setBlendMode(BlendModes.ADD);
+
+        // Scanline nhấp nháy để cảm giác monitor có "đang chạy".
+        this.tweens.add({
+            targets: this.screenScanline,
+            alpha: { from: 0.015, to: 0.065 },
+            duration: 1200,
+            yoyo: true,
+            repeat: -1,
+            ease: 'Sine.easeInOut',
+        });
+    }
+
+    createPlayerCharacter()
+    {
+        const { employee } = OFFICE_LAYOUT;
+
+        this.employeeBase = { x: employee.x, y: employee.y };
+        this.employeeScale = employee.scale;
+
+        this.player = this.add.sprite(employee.x, employee.y, 'employee-sheet', EMP_FRAMES.deskTyping)
+            .setOrigin(0.5, 1)
+            .setScale(employee.scale)
+            .setDepth(15);
+
+        this.player.play('emp-typing');
+
+        const pill = OFFICE_LAYOUT.hud.actionPill;
+        this.actionPillBg = this.add.rectangle(pill.x + 90, pill.y, 180, 32, 0x0f172a, 0.82)
+            .setOrigin(0, 0.5)
+            .setStrokeStyle(1, 0x475569, 0.8)
+            .setDepth(100);
+        this.actionPillText = this.add.text(pill.x + 98, pill.y, '', {
+            fontFamily: 'Segoe UI, system-ui, sans-serif',
+            fontSize: 14,
+            color: '#e2e8f0',
+        }).setOrigin(0, 0.5).setDepth(101);
+
+        this.employeeAction = 'typing';
+    }
+
+    syncEmployeeVisual()
+    {
+        if (!this.player || this.isGameOver) return;
+
+        const phase = this.bossCtrl?.phase;
+        const holding = this.isHolding;
+        const action = this.employeeAction;
+
+        let animKey = 'emp-typing';
+        if (phase === BossPhase.WARNING && holding) {
+            animKey = 'emp-nervous';
+        }
+        else if (phase === BossPhase.WARNING) {
+            animKey = 'emp-typing';
+        }
+        else if (holding) {
+            animKey = action === 'phone' ? 'emp-phone' : 'emp-slack-desk';
+        }
+
+        const current = this.player.anims.currentAnim?.key;
+        if (current !== animKey) {
+            this.player.play(animKey, true);
+        }
+    }
+
+    setEmployeeAction(action)
+    {
+        const prev = this.employeeAction;
+        this.employeeAction = action;
+
+        const map = {
+            typing: { text: '⌨️ Đang gõ máy', color: '#bfdbfe' },
+            phone: { text: '📱 Lén điện thoại', color: '#fbcfe8' },
+            eat: { text: '🥪 Lén ăn bánh mì', color: '#fde68a' },
+        };
+        const cfg = map[action] ?? map.typing;
+
+        this.actionPillText?.setText(cfg.text);
+        this.actionPillText?.setColor(cfg.color);
+
+        this.syncEmployeeVisual();
+
+        if (prev !== action && this.player)
+        {
+            this.tweens.killTweensOf(this.player);
+            const s = this.employeeScale;
+            this.player.setScale(s);
+            this.tweens.add({
+                targets: this.player,
+                scaleX: s * 1.06,
+                scaleY: s * 1.06,
+                duration: 140,
+                yoyo: true,
+                ease: 'Back.easeOut',
+            });
+        }
     }
 
     createHud(width, height)
@@ -216,12 +319,10 @@ export class SlackOffice extends Scene
             padding: { x: 16, y: 8 },
         }).setOrigin(0.5).setDepth(101);
 
-        this.add.text(width / 2, py - 78, 'Giữ = TikTok  ·  Thả = Excel', {
+        this.add.text(width / 2, py - 72, 'Giữ chuột / Space = lười  ·  Thả = làm việc', {
             fontFamily: 'Segoe UI, system-ui, sans-serif',
-            fontSize: 14,
-            color: '#cbd5e1',
-            backgroundColor: '#00000077',
-            padding: { x: 12, y: 5 },
+            fontSize: 13,
+            color: '#94a3b8',
         }).setOrigin(0.5).setDepth(100);
     }
 
@@ -244,8 +345,22 @@ export class SlackOffice extends Scene
 
     setHolding(value)
     {
+        const wasHolding = this.isHolding;
         this.isHolding = value;
+
+        if (!value)
+        {
+            this.setEmployeeAction('typing');
+        }
+        else if (!wasHolding)
+        {
+            // Mỗi lần bắt đầu giữ sẽ ngẫu nhiên lén điện thoại hoặc ăn bánh mì.
+            const action = Math.random() > 0.5 ? 'phone' : 'eat';
+            this.setEmployeeAction(action);
+        }
+
         this.updateScreen();
+        this.syncEmployeeVisual();
     }
 
     onBossPhase(phase)
@@ -253,9 +368,27 @@ export class SlackOffice extends Scene
         if (!this.phaseBadge || !this.bossLabel) return;
 
         const colors = {
-            [BossPhase.SAFE]: { fill: 0x22c55e, text: 'AN TOÀN', label: 'Sếp quay lưng', msg: 'Lưới web đi!', glow: 0x38bdf8 },
-            [BossPhase.WARNING]: { fill: 0xf59e0b, text: 'CHÚ Ý!', label: 'Sếp sắp quay lại...', msg: 'Chuẩn bị THẢ!', glow: 0xfbbf24 },
-            [BossPhase.WATCHING]: { fill: 0xef4444, text: 'NHÌN ĐÂY!', label: 'Sếp đang nhìn!', msg: 'ĐỪNG LƯỚI!', glow: 0xef4444 },
+            [BossPhase.SAFE]: {
+                fill: 0x22c55e,
+                text: 'AN TOÀN',
+                label: 'Sếp quay lưng',
+                msg: 'Được phép lười, giữ để tăng tiến độ',
+                glow: 0x38bdf8,
+            },
+            [BossPhase.WARNING]: {
+                fill: 0xf59e0b,
+                text: 'CHÚ Ý!',
+                label: 'Sếp sắp quay lại...',
+                msg: 'Chuẩn bị THẢ ngay',
+                glow: 0xfbbf24,
+            },
+            [BossPhase.WATCHING]: {
+                fill: 0xef4444,
+                text: 'NHÌN ĐÂY!',
+                label: 'Sếp đang nhìn',
+                msg: 'Không bấm để giả vờ làm việc',
+                glow: 0xef4444,
+            },
         };
 
         const cfg = colors[phase];
@@ -285,15 +418,19 @@ export class SlackOffice extends Scene
         if (phase === BossPhase.SAFE) {
             this.tweens.add({
                 targets: this.bossGroup,
-                x: OFFICE_LAYOUT.boss.x + 6,
-                duration: 140,
+                x: OFFICE_LAYOUT.boss.x + 10,
+                angle: 3,
+                duration: 180,
                 yoyo: true,
-                repeat: 2,
+                repeat: 3,
+                ease: 'Sine.easeInOut',
             });
         }
 
+        this.syncEmployeeVisual();
+
         if (watching && this.isHolding) {
-            this.gameOver('Sếp bắt gặp bạn đang lưới TikTok!');
+            this.gameOver('Bạn vẫn giữ khi sếp quay lại nhìn!');
         }
     }
 
@@ -371,10 +508,15 @@ export class SlackOffice extends Scene
         this.isGameOver = true;
         this.bossCtrl?.destroy();
 
-        this.cameras.main.shake(300, 0.012);
         this.cameras.main.flash(400, 220, 38, 38);
+        this.actionPillText?.setVisible(false);
+        this.actionPillBg?.setVisible(false);
 
-        this.time.delayedCall(500, () => {
+        if (this.player?.anims) {
+            this.player.play('emp-caught');
+        }
+
+        this.time.delayedCall(1100, () => {
             this.scene.start('SlackGameOver', {
                 won: false,
                 score: this.score,
@@ -390,7 +532,7 @@ export class SlackOffice extends Scene
         const phase = this.bossCtrl?.phase;
 
         if (this.isHolding && phase === BossPhase.WATCHING) {
-            this.gameOver('Sếp bắt gặp bạn đang lưới TikTok!');
+            this.gameOver('Bạn vẫn giữ khi sếp quay lại nhìn!');
             return;
         }
 
@@ -408,6 +550,10 @@ export class SlackOffice extends Scene
         if (this.isHolding && phase === BossPhase.WARNING) {
             this.setStatus('Sắp quay lại — THẢ TAY!', '#fde047');
         }
+
+        if (!this.isHolding && phase === BossPhase.WATCHING) {
+            this.setStatus('Giữ nguyên, nhân viên đang giả vờ làm việc', '#bfdbfe');
+        }
     }
 
     shutdown()
@@ -415,5 +561,7 @@ export class SlackOffice extends Scene
         this.bossCtrl?.destroy();
         this.input.keyboard.off('keydown-SPACE');
         this.input.keyboard.off('keyup-SPACE');
+
+        this.bgImage = null;
     }
 }

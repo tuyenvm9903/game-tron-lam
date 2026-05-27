@@ -21,10 +21,18 @@ export class SlackGameOver extends Scene
         const bg = this.won ? 0x064e3b : 0x450a0a;
 
         if (this.textures.exists('office-bg')) {
-            const bgImg = this.add.image(width / 2, height / 2, 'office-bg').setDepth(0);
-            const scale = Math.max(width / bgImg.width, height / bgImg.height);
-            bgImg.setScale(scale);
+            const bgImg = this.add.image(width / 2, height, 'office-bg')
+                .setOrigin(0.5, 1)
+                .setDepth(0);
+            bgImg.setScale(width / bgImg.width);
             this.add.rectangle(width / 2, height / 2, width, height, bg, 0.75).setDepth(1);
+
+            if (!this.won && this.textures.exists('employee-sheet')) {
+                this.add.sprite(width / 2, height - 40, 'employee-sheet', 13)
+                    .setOrigin(0.5, 1)
+                    .setScale(0.85)
+                    .setDepth(2);
+            }
         }
         else {
             this.add.rectangle(width / 2, height / 2, width, height, bg, 0.95);

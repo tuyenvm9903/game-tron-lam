@@ -1,4 +1,5 @@
 import { Scene } from 'phaser';
+import { EMPLOYEE_SHEET, registerEmployeeAnims } from '../../slack/employeeAnimations';
 
 export class SlackPreloader extends Scene
 {
@@ -11,6 +12,10 @@ export class SlackPreloader extends Scene
     {
         this.load.setPath('assets');
         this.load.image('office-bg', 'office-bg.png');
+        this.load.spritesheet(EMPLOYEE_SHEET.key, EMPLOYEE_SHEET.path, {
+            frameWidth: EMPLOYEE_SHEET.frameWidth,
+            frameHeight: EMPLOYEE_SHEET.frameHeight,
+        });
 
         const { width, height } = this.scale;
         const barW = Math.min(400, width - 80);
@@ -24,6 +29,7 @@ export class SlackPreloader extends Scene
 
     create()
     {
+        registerEmployeeAnims(this);
         this.scene.start('SlackMenu');
     }
 }

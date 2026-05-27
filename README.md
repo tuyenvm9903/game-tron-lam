@@ -1,61 +1,47 @@
-# START-UP Game Studio
+# Sếp Đang Tới
 
-## Sếp Đang Tới (game chính)
+Game văn phòng kiểu **Ám sát nhà vua / Murder** — giữ chuột hoặc `SPACE` để lưới web, thả khi sếp quay lại.
 
-Game kiểu **[Ám sát nhà vua](https://en.wikipedia.org/wiki/Murder_(game)) / Murder** — phiên bản văn phòng:
+## Cách chơi
 
-- **Giữ** chuột hoặc `SPACE` → lưới TikTok (tiến độ tăng khi sếp quay lưng)
-- **Thả** khi sếp quay lại → giả vờ Excel
-- Bị bắt khi vẫn giữ lúc sếp nhìn → Game Over
-- Thắng sau **3 phiên** lưới web an toàn
+- **Giữ** chuột / `SPACE` → lưới TikTok (khi sếp quay lưng)
+- **Thả** khi sếp nhìn → giả vờ Excel
+- Bị bắt nếu vẫn giữ lúc sếp nhìn
+- Thắng sau **3 phiên** lưới web
 
-Logic boss: `src/game/slack/BossController.js` (SAFE → WARNING → WATCHING, timing ngẫu nhiên như reaction-game).
-
-## Tham chiếu gộp từ repo khác
-
-| Thành phần | Vai trò | Nguồn |
-|------------|---------|--------|
-| **Reaction Timer** | Timing / false start | [JacintoDesign/reaction-game](https://github.com/JacintoDesign/reaction-game) |
-| **Shadow Maze** | AI, vision, stealth | [DeiTsukiii/shadow-maze](https://github.com/DeiTsukiii/shadow-maze) |
-| **Phaser template** | Demo EventBus + React | [phaserjs/template-react](https://github.com/phaserjs/template-react) |
-
-## Cấu trúc
-
-```
-START-UP/
-├── src/
-│   ├── App.jsx              # Hub chọn game
-│   ├── GameHub.jsx
-│   ├── PhaserDemo.jsx       # Template Phaser + React
-│   ├── game/                # Scenes Phaser 4 (main)
-│   ├── shared/reaction/     # GameState dùng chung
-│   └── references/          # Bản sao mã để đọc / port
-├── public/
-│   ├── assets/              # Assets template
-│   └── references/          # Reaction + Shadow chạy qua iframe
-└── vite/
-```
-
-## Chạy
+## Chạy local
 
 ```bash
 npm install
 npm run dev
 ```
 
-Mở `http://localhost:8080` → Hub → **Sếp Đang Tới**.
+Mở `http://localhost:8080`
 
-- **Sếp Đang Tới**: game chính (Phaser 4).
-- **Reaction / Shadow**: iframe tham chiếu trong `public/references/`.
+## Build
 
-Không gửi telemetry: `npm run dev-nolog`
+```bash
+npm run build
+npm run preview
+```
 
-## Phát triển tiếp
+## Cấu trúc
 
-- Logic hold/release (game “Sếp đang tới”): port từ `ReactionGameState` trong `src/shared/reaction/gameState.js`.
-- AI / tầm nhìn: tham khảo `src/references/shadow-maze/`.
-- Scene mới: thêm trong `src/game/scenes/` và đăng ký trong `src/game/main.js`.
+```
+src/
+├── game/
+│   ├── slack/           # Logic boss, layout màn hình
+│   ├── scenes/slack/    # Menu, Office, GameOver
+│   ├── slackMain.js
+│   └── EventBus.js
+├── SlackGame.jsx
+└── SlackPhaserGame.jsx
+public/assets/office-bg.png       # nền văn phòng 1024×576 (không người) — thay file này nếu đổi nền
+public/assets/employee-sheet.png  # spritesheet nhân viên 4×4 (256×192 mỗi ô); sau khi thay JPEG, chạy `npm run process:sprites`
+```
 
-## License
+## Stack
 
-Template Phaser: MIT (xem `LICENSE`). Các reference giữ license repo gốc.
+- Phaser 4
+- React 19
+- Vite 6

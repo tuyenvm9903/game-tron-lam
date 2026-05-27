@@ -1,6 +1,15 @@
 import { Scene } from 'phaser';
 import { EventBus } from '../../EventBus';
 
+function drawRoundedPanel(g, x, y, w, h, r, fill, stroke, strokeAlpha = 1)
+{
+    g.clear();
+    g.fillStyle(fill, 1);
+    g.lineStyle(3, stroke, strokeAlpha);
+    g.strokeRoundedRect(x - w / 2, y - h / 2, w, h, r);
+    g.fillRoundedRect(x - w / 2, y - h / 2, w, h, r);
+}
+
 export class SlackMenu extends Scene
 {
     constructor()
@@ -14,53 +23,64 @@ export class SlackMenu extends Scene
 
         this.drawBackdrop(width, height);
 
-        const panel = this.add.rectangle(width / 2, height / 2, 640, 520, 0x0f172a, 0.82)
-            .setStrokeStyle(2, 0xffffff, 0.12)
-            .setDepth(2);
+        const cardW = Math.min(480, width - 48);
+        const cardH = 320;
+        const cardX = width / 2;
+        const cardY = height * 0.68;
 
-        this.add.text(width / 2, height * 0.22, 'SẾP ĐANG TỚI', {
-            fontFamily: 'Segoe UI, system-ui, sans-serif',
-            fontSize: 48,
+        const paper = this.add.graphics().setDepth(2);
+        drawRoundedPanel(paper, cardX, cardY, cardW, cardH, 16, 0xfdf6e3, 0x78350f, 0.85);
+        this.add.rectangle(cardX, cardY - cardH * 0.42, cardW - 36, 3, 0xd4a574, 0.9).setDepth(3);
+
+        const title = this.add.text(cardX, cardY - cardH * 0.38, 'SẾP ĐANG TỚI', {
+            fontFamily: 'Georgia, "Times New Roman", serif',
+            fontSize: 40,
             fontStyle: 'bold',
-            color: '#f8fafc',
-        }).setOrigin(0.5).setDepth(3);
+            color: '#7c2d12',
+        }).setOrigin(0.5).setDepth(4);
 
-        this.add.text(width / 2, height * 0.31, 'Kiểu Ám sát nhà vua — phiên bản văn phòng', {
+        this.add.text(cardX, cardY - cardH * 0.22, 'Ám sát nhà vua — phiên bản công sở', {
             fontFamily: 'Segoe UI, system-ui, sans-serif',
-            fontSize: 18,
-            color: '#94a3b8',
-        }).setOrigin(0.5).setDepth(3);
+            fontSize: 16,
+            color: '#57534e',
+        }).setOrigin(0.5).setDepth(4);
 
         const lines = [
-            'Giữ chuột hoặc SPACE = lưới TikTok',
-            'Sếp quay lại → THẢ ngay (giả vờ Excel)',
-            'Bị bắt khi đang lưới = Game Over',
-            'Hoàn thành 3 phiên lưới để thắng',
+            'Giữ chuột / SPACE → lưới TikTok',
+            'Sếp quay lại → thả ngay (giả Excel)',
+            'Bị bắt khi còn giữ = thua',
+            'Hoàn thành 3 phiên để thắng',
         ];
 
         lines.forEach((line, i) => {
-            this.add.text(width / 2, height * 0.42 + i * 34, `• ${line}`, {
+            this.add.text(cardX - cardW * 0.42, cardY - cardH * 0.06 + i * 28, line, {
                 fontFamily: 'Segoe UI, system-ui, sans-serif',
-                fontSize: 17,
-                color: '#e2e8f0',
-            }).setOrigin(0.5).setDepth(3);
+                fontSize: 15,
+                color: '#44403c',
+            }).setOrigin(0, 0.5).setDepth(4);
         });
 
-        const startY = height * 0.76;
+        const startY = cardY + cardH * 0.34;
+        const startW = 220;
+        const startH = 52;
 
-        const startBtn = this.add.text(width / 2, startY, 'BẮT ĐẦU', {
+        const startBg = this.add.graphics().setDepth(4);
+        startBg.fillStyle(0x92400e, 1);
+        startBg.fillRoundedRect(cardX - startW / 2, startY - startH / 2, startW, startH, 12);
+        startBg.lineStyle(2, 0xfde68a, 0.9);
+        startBg.strokeRoundedRect(cardX - startW / 2, startY - startH / 2, startW, startH, 12);
+
+        const startBtn = this.add.text(cardX, startY, 'VÀO LÀM', {
             fontFamily: 'Segoe UI, system-ui, sans-serif',
-            fontSize: 28,
+            fontSize: 22,
             fontStyle: 'bold',
-            color: '#0f172a',
-            backgroundColor: '#22d3ee',
-            padding: { x: 28, y: 12 },
-        }).setOrigin(0.5).setDepth(3);
+            color: '#fffbeb',
+        }).setOrigin(0.5).setDepth(5);
 
         const startZone = this.add
-            .zone(width / 2, startY, 280, 64)
+            .zone(cardX, startY, startW + 20, startH + 16)
             .setInteractive({ useHandCursor: true })
-            .setDepth(4);
+            .setDepth(6);
 
         this.goPlay = () => {
             if (this.scene.isActive('SlackMenu')) {
@@ -68,12 +88,41 @@ export class SlackMenu extends Scene
             }
         };
 
-        startZone.on('pointerover', () => startBtn.setBackgroundColor('#67e8f9'));
-        startZone.on('pointerout', () => startBtn.setBackgroundColor('#22d3ee'));
+        startZone.on('pointerover', () => {
+            startBg.clear();
+            startBg.fillStyle(0xb45309, 1);
+            startBg.fillRoundedRect(cardX - startW / 2, startY - startH / 2, startW, startH, 12);
+            startBg.lineStyle(2, 0xfde68a, 1);
+            startBg.strokeRoundedRect(cardX - startW / 2, startY - startH / 2, startW, startH, 12);
+            startBtn.setColor('#ffffff');
+        });
+        startZone.on('pointerout', () => {
+            startBg.clear();
+            startBg.fillStyle(0x92400e, 1);
+            startBg.fillRoundedRect(cardX - startW / 2, startY - startH / 2, startW, startH, 12);
+            startBg.lineStyle(2, 0xfde68a, 0.9);
+            startBg.strokeRoundedRect(cardX - startW / 2, startY - startH / 2, startW, startH, 12);
+            startBtn.setColor('#fffbeb');
+        });
         startZone.on('pointerup', this.goPlay);
+
+        this.add.text(cardX, startY + startH * 0.65, 'SPACE hoặc ENTER', {
+            fontFamily: 'Segoe UI, system-ui, sans-serif',
+            fontSize: 13,
+            color: '#78716c',
+        }).setOrigin(0.5).setDepth(4);
 
         this.input.keyboard.on('keydown-SPACE', this.goPlay);
         this.input.keyboard.on('keydown-ENTER', this.goPlay);
+
+        this.tweens.add({
+            targets: title,
+            y: title.y - 4,
+            duration: 1800,
+            yoyo: true,
+            repeat: -1,
+            ease: 'Sine.easeInOut',
+        });
 
         EventBus.emit('current-scene-ready', this);
     }
@@ -81,13 +130,16 @@ export class SlackMenu extends Scene
     drawBackdrop(width, height)
     {
         if (this.textures.exists('office-bg')) {
-            const bg = this.add.image(width / 2, height / 2, 'office-bg').setDepth(0);
-            const scale = Math.max(width / bg.width, height / bg.height);
-            bg.setScale(scale * 1.05);
-            this.add.rectangle(width / 2, height / 2, width, height, 0x0f172a, 0.55).setDepth(1);
+            this.bgImage = this.add.image(width / 2, height, 'office-bg')
+                .setOrigin(0.5, 1)
+                .setDepth(0);
+            this.bgImage.setScale((width / this.bgImage.width) * 1.02);
+
+            this.add.rectangle(width / 2, height / 2, width, height, 0x292524, 0.28).setDepth(1);
+            this.add.rectangle(width / 2, 0, width, height * 0.35, 0x1c1917, 0.15).setOrigin(0.5, 0).setDepth(1);
         }
         else {
-            this.add.rectangle(width / 2, height / 2, width, height, 0x0f172a).setDepth(0);
+            this.add.rectangle(width / 2, height / 2, width, height, 0x292524).setDepth(0);
         }
     }
 
