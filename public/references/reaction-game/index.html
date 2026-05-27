@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reaction Game</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="header">
+        <div class="header-left">
+            <h1>Reaction Game</h1>
+            <p class="subtitle">Test your reflexes</p>
+        </div>
+    </header>
+    
+    <div class="main-container">
+        <div class="game-box idle" id="gameBox">
+            <div id="canvas-container"></div>
+            <div class="click-overlay" id="clickOverlay"></div>
+            <div class="error-message" id="errorMessage">Too early! False start!</div>
+            <div class="start-hint" id="startHint">Click here <span class="desktop-only">or press SPACE</span> to start</div>
+            <div id="instructionsOverlay" class="instructions-overlay">
+                <h2>How to Play</h2>
+                <div class="instructions-grid">
+                    <ul class="instructions-list">
+                        <li>🖱️ Click the box <span class="desktop-only">or press <strong>SPACE</strong></span> to start</li>
+                        <li>👀 Watch the shape turn from orange to green</li>
+                        <li>⚡ Click <span class="desktop-only">or press SPACE</span> when it's green!</li>
+                        <li>⚠️ Don't click too early - that's a false start</li>
+                    </ul>
+                    <div class="reaction-guide">
+                        <h3>Reaction Time Guide</h3>
+                        <div class="reaction-item">
+                            <span>⚡ <strong>Amazing</strong></span>
+                            <span>&lt; 200ms</span>
+                        </div>
+                        <div class="reaction-item">
+                            <span>🎯 <strong>Very Good</strong></span>
+                            <span>200-250ms</span>
+                        </div>
+                        <div class="reaction-item">
+                            <span>✅ <strong>Good</strong></span>
+                            <span>250-300ms</span>
+                        </div>
+                        <div class="reaction-item">
+                            <span>👍 <strong>Average</strong></span>
+                            <span>300-400ms</span>
+                        </div>
+                        <div class="reaction-item">
+                            <span>🐌 <strong>Below Average</strong></span>
+                            <span>&gt; 400ms</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="scoreDisplay" class="score-display">
+                <div class="score-value" id="scoreValue">0ms</div>
+                <div class="score-label">Last Reaction</div>
+                <div class="score-rating" id="scoreRating"></div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button id="startBtn">Start Game</button>
+            <button id="resetBtn" class="secondary">Reset Stats</button>
+            <button id="infoBtn" class="icon-button secondary" aria-label="Instructions">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/>
+                    <line x1="12" y1="10" x2="12" y2="16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    <circle cx="12" cy="7" r="1.5" fill="currentColor"/>
+                </svg>
+            </button>
+        </div>
+        
+        <div class="stats-container">
+            <div class="stat-block">
+                <span class="stat-value" id="attempts">0</span>
+                <span class="stat-label">Attempts</span>
+            </div>
+            <div class="stat-block">
+                <span class="stat-value" id="best">-</span>
+                <span class="stat-label">Best Time</span>
+            </div>
+            <div class="stat-block">
+                <span class="stat-value" id="average">-</span>
+                <span class="stat-label">Average</span>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
